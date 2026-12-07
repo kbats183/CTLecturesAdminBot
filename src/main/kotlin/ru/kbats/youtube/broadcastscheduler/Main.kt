@@ -1,5 +1,8 @@
 package ru.kbats.youtube.broadcastscheduler
 
+import com.github.kotlintelegrambot.Bot
+import com.github.kotlintelegrambot.entities.ChatId
+import kotlinx.coroutines.runBlocking
 import com.github.kotlintelegrambot.bot
 import com.github.kotlintelegrambot.dispatch
 import com.github.kotlintelegrambot.logging.LogLevel
@@ -18,6 +21,10 @@ class Application(private val config: Config) {
     internal val userStates = UserStateStorage()
     internal val restreamer = Restreamer(config.restreamerApiUrl)
 
+    internal val webhookBaseUrl = System.getenv("WEBHOOK_PUBLIC_BASE_URL")?.trimEnd('/')?.takeIf {
+        it.isNotBlank()
+    }
+
     fun run() {
         val bot = bot {
             logLevel = LogLevel.All(networkLogLevel = LogLevel.Network.None)
@@ -25,6 +32,16 @@ class Application(private val config: Config) {
             dispatch {
                 setupDispatcher(this)
             }
+        }
+        if (webhookBaseUrl != null) {
+            runBlocking {
+                repository.webhooks.ensureIndex()
+            }
+            val server = RestreamerWebhookServer(8090, repository.webhooks::chatFor, bot::sendQualityMessage)
+            server.start()
+            Runtime.getRuntime().addShutdownHook(Thread {
+                server.close()
+            })
         }
         bot.startPolling()
     }
@@ -34,6 +51,9 @@ class Application(private val config: Config) {
     }
 }
 
+
+internal fun Bot.sendQualityMessage(chat: Long, text: String): Boolean =
+    sendMessage(ChatId.fromId(chat), text).getOrNull() != null
 
 fun main() {
 //    println("${Clock.System.now().epochSeconds}")
