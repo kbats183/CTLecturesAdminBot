@@ -19,6 +19,7 @@ import ru.kbats.youtube.broadcastscheduler.data.*
 import kotlin.random.Random
 
 class Repository(db: MongoDatabase) {
+    val webhooks = WebhookRecipients(db)
     val admin = db.getCollection<Admin>("admin")
     val lecture = db.getCollection<Lecture>("lecture")
     private val thumbnailsImage = db.getCollection<ThumbnailsImage>("thumbnailsImage")

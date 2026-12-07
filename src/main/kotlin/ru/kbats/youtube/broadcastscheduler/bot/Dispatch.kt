@@ -12,6 +12,7 @@ fun Application.setupDispatcher(dispatcher: Dispatcher) {
     dispatcher.withAdminRight(this) {
         text {
             val chatId = ChatId.fromId(message.chat.id)
+            if (text.substringBefore('@') == "/webhook") return@text
             if (text.startsWith("/addAdmin")) {
                 val components = text.split("\n")
                 if (components.size != 3) {
@@ -57,6 +58,17 @@ fun Application.setupDispatcher(dispatcher: Dispatcher) {
                 }
 
                 else -> {}
+            }
+        }
+
+        command("webhook") {
+            val chat = ChatId.fromId(message.chat.id)
+            val base = webhookBaseUrl
+            if (base == null) {
+                bot.sendMessage(chat, "Приём вебхуков отключён.")
+            } else {
+                val url = "$base/hooks/restreamer/${repository.webhooks.tokenFor(message.chat.id)}"
+                bot.sendMessage(chat, "Вставьте ссылку в Quality webhooks нужного стрима:\n$url", disableWebPagePreview = true)
             }
         }
 

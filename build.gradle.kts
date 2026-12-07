@@ -19,6 +19,8 @@ application {
     mainClass.set("ru.kbats.youtube.broadcastscheduler.MainKt")
 }
 
+tasks.test { useJUnitPlatform() }
+
 tasks {
 //    val fatJar = register<Jar>("fatJar") {
 //        dependsOn.addAll(
@@ -72,6 +74,7 @@ dependencies {
 
     implementation("com.vk.api:sdk:1.0.16")
 
+    testImplementation("de.bwaldvogel:mongo-java-server-memory-backend:1.45.0")
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
 }
